@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>LRU Cache Project</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            padding: 20px;
+        }
+        h2 {
+            color: #333;
+        }
+        input, button {
+            padding: 8px;
+            margin: 5px;
+        }
+        button {
+            cursor: pointer;
+        }
+        .output {
+            background: #fff;
+            padding: 10px;
+            margin-top: 15px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<h2>LRU Cache Implementation</h2>
+
+<label>Cache Capacity:</label>
+<input type="number" id="capacity" value="3">
+<button onclick="createCache()">Create Cache</button>
+
+<br><br>
+
+<label>Key:</label>
+<input type="number" id="key">
+
+<label>Value:</label>
+<input type="number" id="value">
+
+<button onclick="putValue()">PUT</button>
+<button onclick="getValue()">GET</button>
+
+<div class="output">
+    <h3>Cache State:</h3>
+    <pre id="cacheDisplay">{ }</pre>
+    <h3>Result:</h3>
+    <pre id="result"></pre>
+</div>
+
+<script>
+    let capacity = 0;
+    let cache = new Map();
+
+    function createCache() {
+        capacity = parseInt(document.getElementById("capacity").value);
+        cache.clear();
+        displayCache();
+        document.getElementById("result").innerText = "Cache created with capacity " + capacity;
+    }
+
+    function putValue() {
+        let key = document.getElementById("key").value;
+        let value = document.getElementById("value").value;
+
+        if (cache.has(key)) {
+            cache.delete(key); // remove to update order
+        }
+
+        cache.set(key, value);
+
+        if (cache.size > capacity) {
+            let firstKey = cache.keys().next().value; // LRU key
+            cache.delete(firstKey);
+        }
+
+        displayCache();
+        document.getElementById("result").innerText = "PUT (" + key + ", " + value + ")";
+    }
+
+    function getValue() {
+        let key = document.getElementById("key").value;
+
+        if (!cache.has(key)) {
+            document.getElementById("result").innerText = "GET (" + key + ") → -1";
+            return;
+        }
+
+        let value = cache.get(key);
+        cache.delete(key);
+        cache.set(key, value); // move to most recent
+
+        displayCache();
+        document.getElementById("result").innerText = "GET (" + key + ") → " + value;
+    }
+
+    function displayCache() {
+        let obj = {};
+        cache.forEach((value, key) => {
+            obj[key] = value;
+        });
+        document.getElementById("cacheDisplay").innerText = JSON.stringify(obj, null, 2);
+    }
+</script>
+
+</body>
+</html>
